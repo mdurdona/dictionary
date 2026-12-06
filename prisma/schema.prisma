@@ -1,0 +1,82 @@
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  male
+  female
+}
+
+model Users {
+  id            Int      @id @default(autoincrement())
+  username      String   @unique @db.VarChar(64)
+  first_name    String   @db.VarChar(32)
+  last_name     String   @db.VarChar(32)
+  profile_image String?  @db.VarChar(256)
+  gender        Gender
+  birth_date    DateTime @db.Date
+  password      String   @db.VarChar(128)
+  phone_number  String?  @db.VarChar(32)
+
+  userPermissions UserPermissions[]
+  userRoles       UserRoles[]
+}
+
+model Roles {
+  id          Int     @id @default(autoincrement())
+  title       String  @unique @db.VarChar(128)
+  description String?
+
+  rolePermissions RolePermissions[]
+  userRoles       UserRoles[]
+}
+
+model Permissions {
+  id          Int     @id @default(autoincrement())
+  resource    String  @db.VarChar(32)
+  action      String  @db.VarChar(32)
+  description String?
+
+  rolePermissions RolePermissions[]
+  userPermissions UserPermissions[]
+
+  @@unique([resource, action])
+}
+
+model UserRoles {
+  user_id Int
+  role_id Int
+
+  user Users @relation(fields: [user_id], references: [id])
+  role Roles @relation(fields: [role_id], references: [id])
+
+  @@id([user_id, role_id])
+}
+
+model RolePermissions {
+  role_id       Int
+  permission_id Int
+
+  role       Roles       @relation(fields: [role_id], references: [id])
+  permission Permissions @relation(fields: [permission_id], references: [id])
+
+  @@id([role_id, permission_id])
+}
+
+model UserPermissions {
+  user_id       Int
+  permission_id Int
+  is_allowed    Boolean
+
+  user       Users       @relation(fields: [user_id], references: [id])
+  permission Permissions @relation(fields: [permission_id], references: [id])
+
+  @@id([user_id, permission_id])
+}

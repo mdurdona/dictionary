@@ -1,0 +1,6 @@
+allowBuilds:
+  '@parcel/watcher': false
+  '@prisma/engines': true
+  bcrypt: false
+  esbuild: true
+  prisma: true
