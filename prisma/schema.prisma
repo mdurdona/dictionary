@@ -1,4 +1,3 @@
-
 generator client {
   provider     = "prisma-client"
   output       = "../generated/prisma"
@@ -79,4 +78,137 @@ model UserPermissions {
   permission Permissions @relation(fields: [permission_id], references: [id])
 
   @@id([user_id, permission_id])
+}
+
+enum CefrLevel {
+  a1
+  a2
+  b1
+  b2
+  c1
+  c2
+}
+
+model Languages {
+  id           Int     @id @default(autoincrement())
+  title        String  @unique @db.VarChar(64)
+  native_title String  @unique @db.VarChar(64)
+  short_code   String  @unique @db.VarChar(8)
+  is_rtl       Boolean @default(false)
+
+  partsOfSpeech      PartsOfSpeech[]
+  propertyCategories PropertyCategories[]
+  sourceDictionaries Dictionaries[]       @relation("SourceLanguage")
+  targetDictionaries Dictionaries[]       @relation("TargetLanguage")
+}
+
+model PartsOfSpeech {
+  id          Int     @id @default(autoincrement())
+  language_id Int
+  title       String  @db.VarChar(64)
+  short_title String? @db.VarChar(16)
+  description String?
+  position    Int     @default(1)
+
+  language              Languages               @relation(fields: [language_id], references: [id])
+  posPropertyCategories PosPropertyCategories[]
+  words                 Words[]
+
+  @@unique([language_id, title])
+}
+
+model PropertyCategories {
+  id                    Int     @id @default(autoincrement())
+  language_id           Int
+  title                 String  @db.VarChar(64)
+  description           String?
+  is_mutually_exclusive Boolean @default(false)
+  position              Int     @default(1)
+
+  language              Languages               @relation(fields: [language_id], references: [id])
+  posPropertyCategories PosPropertyCategories[]
+  properties            Properties[]
+
+  @@unique([language_id, title])
+}
+
+model PosPropertyCategories {
+  part_of_speech_id    Int
+  property_category_id Int
+
+  partOfSpeech     PartsOfSpeech      @relation(fields: [part_of_speech_id], references: [id])
+  propertyCategory PropertyCategories @relation(fields: [property_category_id], references: [id])
+
+  @@id([part_of_speech_id, property_category_id])
+}
+
+model Properties {
+  id          Int     @id @default(autoincrement())
+  category_id Int
+  value       String  @db.VarChar(64)
+  description String?
+  position    Int     @default(1)
+
+  category          PropertyCategories  @relation(fields: [category_id], references: [id])
+  meaningProperties MeaningProperties[]
+}
+
+model Dictionaries {
+  id                 Int     @id @default(autoincrement())
+  title              String  @db.VarChar(128)
+  description        String?
+  source_language_id Int
+  target_language_id Int
+  word_count         Int     @default(0)
+  is_active          Boolean @default(false)
+
+  sourceLanguage Languages @relation("SourceLanguage", fields: [source_language_id], references: [id])
+  targetLanguage Languages @relation("TargetLanguage", fields: [target_language_id], references: [id])
+  words          Words[]
+}
+
+model Words {
+  id                Int    @id @default(autoincrement())
+  dictionary_id     Int
+  part_of_speech_id Int
+  value             String @db.VarChar(128)
+  normalized_value  String @db.VarChar(128)
+
+  dictionary   Dictionaries  @relation(fields: [dictionary_id], references: [id])
+  partOfSpeech PartsOfSpeech @relation(fields: [part_of_speech_id], references: [id])
+  meanings     Meanings[]
+}
+
+model Meanings {
+  id               Int        @id @default(autoincrement())
+  word_id          Int
+  short_value      String?    @db.VarChar(128)
+  value            String
+  normalized_value String?
+  notes            String?
+  cefr_level       CefrLevel?
+  position         Int        @default(1)
+
+  word              Words               @relation(fields: [word_id], references: [id])
+  examples          Examples[]
+  meaningProperties MeaningProperties[]
+}
+
+model Examples {
+  id         Int    @id @default(autoincrement())
+  meaning_id Int
+  value      String
+  usage      String
+
+  meaning Meanings @relation(fields: [meaning_id], references: [id])
+}
+
+model MeaningProperties {
+  meaning_id  Int
+  property_id Int
+
+  meaning  Meanings   @relation(fields: [meaning_id], references: [id])
+  property Properties @relation(fields: [property_id], references: [id])
+
+  @@id([meaning_id, property_id])
 }
