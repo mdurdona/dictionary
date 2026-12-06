@@ -174,9 +174,10 @@ model Words {
   value             String @db.VarChar(128)
   normalized_value  String @db.VarChar(128)
 
-  dictionary   Dictionaries  @relation(fields: [dictionary_id], references: [id])
-  partOfSpeech PartsOfSpeech @relation(fields: [part_of_speech_id], references: [id])
-  meanings     Meanings[]
+  dictionary     Dictionaries     @relation(fields: [dictionary_id], references: [id])
+  partOfSpeech   PartsOfSpeech    @relation(fields: [part_of_speech_id], references: [id])
+  meanings       Meanings[]
+  pronunciations Pronunciations[]
 }
 
 model Meanings {
@@ -211,4 +212,21 @@ model MeaningProperties {
   property Properties @relation(fields: [property_id], references: [id])
 
   @@id([meaning_id, property_id])
+}
+
+model PronunciationCategories {
+  id   Int    @id @default(autoincrement())
+  name String @unique @db.VarChar(128)
+
+  pronunciations Pronunciations[]
+}
+
+model Pronunciations {
+  id          Int    @id @default(autoincrement())
+  word_id     Int
+  category_id Int
+  audio_path  String
+
+  word     Words                   @relation(fields: [word_id], references: [id])
+  category PronunciationCategories @relation(fields: [category_id], references: [id])
 }

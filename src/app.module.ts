@@ -12,6 +12,8 @@ import { DictionariesModule } from './dictionaries/dictionaries.module';
 import { WordsModule } from './words/words.module';
 import { MeaningsModule } from './meanings/meanings.module';
 import { ExamplesModule } from './examples/examples.module';
+import { PronunciationCategoriesModule } from './pronunciation-categories/pronunciation-categories.module';
+import { PronunciationsModule } from './pronunciations/pronunciations.module';
 
 
 @Module({
@@ -29,6 +31,8 @@ import { ExamplesModule } from './examples/examples.module';
   WordsModule,
   MeaningsModule,
   ExamplesModule,
+  PronunciationCategoriesModule,
+  PronunciationsModule,
   ],
   providers: [],
 })
